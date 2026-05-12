@@ -5,16 +5,17 @@ pipeline {
             steps {
                 git branch: 'main', url: 'https://github.com/ayushjainn42/taskmanager-api.git'
                 sh 'docker build -t taskmanager-api:latest .'
+                echo 'Build complete!'
             }
         }
         stage('Test') {
             steps {
-                sh 'docker run --rm -v $(pwd):/app -w /app node:18-alpine sh -c "npm install && npx jest --forceExit"'
+                sh 'docker run --rm taskmanager-api:latest npx jest --forceExit'
             }
         }
         stage('Code Quality') {
             steps {
-                sh 'docker run --rm -v $(pwd):/app -w /app node:18-alpine sh -c "npm install && npx eslint src/ --ext .js || true"'
+                sh 'docker run --rm taskmanager-api:latest npx eslint src/ --ext .js || true'
             }
         }
         stage('Security') {
@@ -29,6 +30,7 @@ pipeline {
                 sh 'docker run -d --name taskmanager-staging -p 3001:3000 taskmanager-api:latest'
                 sh 'sleep 5'
                 sh 'docker exec taskmanager-staging wget -qO- http://localhost:3000/health'
+                echo 'Staging deployment successful!'
             }
         }
         stage('Release') {
@@ -38,12 +40,14 @@ pipeline {
                 sh 'docker run -d --name taskmanager-prod -p 3002:3000 taskmanager-api:latest'
                 sh 'sleep 5'
                 sh 'docker exec taskmanager-prod wget -qO- http://localhost:3000/health'
+                echo 'Production release successful!'
             }
         }
         stage('Monitoring') {
             steps {
                 sh 'docker exec taskmanager-prod wget -qO- http://localhost:3000/health'
                 sh 'docker logs --tail=20 taskmanager-prod'
+                echo 'Monitoring complete!'
             }
         }
     }
