@@ -7,6 +7,9 @@
     "start": "node src/server.js",
     "test": "jest --forceExit --coverage"
   },
+  "jest": {
+    "testMatch": ["**/test/**/*.test.js"]
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
